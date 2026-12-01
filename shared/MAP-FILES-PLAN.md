@@ -4,7 +4,12 @@
 לבחור קובץ מפות מהמחשב ולראות מפה חיה ואיכותית, עם חיפוש מקומות ורחובות, מסך מלא, ומחובר לכל הממשק של התוסף.
 דוגמאות שנזכרו: קובצי המפות של Windows, ו-MapsOffline (קובץ `MapsOffline-2026-11-02.mapsdata`, פורסם במתמחים טופ).
 
-**סטטוס: לא בוצע בסבב הזה — תוכנן בלבד.** הסיבות למטה. הפיתוח מושהה.
+**סטטוס (01/12/2026):** ✅ הקריאה בקובצי מפות בוצעה (`shared/map-files/map-files.js`, בכל התוספים).
+✅ קובצי מפה איכותיים להורדה — נבנים ב-CI (`.github/workflows/map-files-build.yml`, Planetiler + OpenMapTiles מנתוני OSM של ישראל, עם שמות בעברית)
+ומתפרסמים בשחרור הקבוע [map-files](https://github.com/Hadabadra/Mikvaot/releases/tag/map-files):
+[israel-osm.pmtiles](https://github.com/Hadabadra/Mikvaot/releases/download/map-files/israel-osm.pmtiles) (מומלץ) ·
+[israel-osm.mbtiles](https://github.com/Hadabadra/Mikvaot/releases/download/map-files/israel-osm.mbtiles). מתעדכן פעם בחודש.
+קישור הורדה נוסף בכל תוסף שיש לו מפה (Hadabadra/madaei-hatanach#536).
 
 ## מה אפשר ומה לא
 
