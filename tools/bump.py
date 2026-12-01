@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""העלאת גרסה למקוואות בלי לבנות מחדש את הנתונים:
+   python3 tools/bump.py 3.1.5 "תבליט" ["תבליט"...]
+   מעדכן manifest, hb-final-data, CHANGELOG (שורת "הפיתוח מושהה" עוברת לגרסה החדשה בלבד),
+   שורת MIKVAOT_CHANGELOG ב-data.js, ואורז mikvaot-<v>.otzplugin (pack.py)."""
+import json, re, sys, os, subprocess, datetime
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+P = lambda *a: os.path.join(root, *a)
+v, items = sys.argv[1], sys.argv[2:]
+old = json.load(open(P('mikvaot/manifest.json'), encoding='utf-8'))['version']
+for f in ['mikvaot/manifest.json', 'mikvaot/hb-final-data.js']:
+    s = open(P(f), encoding='utf-8').read(); s = re.sub(r'("version":\s*")' + re.escape(old) + '"', r'\g<1>' + v + '"', s, count=1); open(P(f), 'w', encoding='utf-8').write(s)
+cl = open(P('mikvaot-docs/CHANGELOG.md'), encoding='utf-8').read()
+pause = next((l for l in cl.splitlines() if l.startswith('- **הפיתוח מושהה.**')), None)
+if pause: cl = cl.replace(pause + '\n', '', 1)
+cl = cl.replace(' · הפיתוח מושהה', '')
+today = datetime.date.today().strftime('%d.%m.%Y')
+entry = f'## {v} — {today} · הפיתוח מושהה\n' + ''.join(f'- {i}\n' for i in items) + (pause + '\n' if pause else '') + '\n'
+i = cl.index('\n## ') + 1; cl = cl[:i] + entry + cl[i:]
+open(P('mikvaot-docs/CHANGELOG.md'), 'w', encoding='utf-8').write(cl)
+CL = []
+for blk in re.split(r"^## ", cl, flags=re.M)[1:]:
+    head, *lines = blk.strip().splitlines(); vv, _, date = head.partition("—")
+    CL.append({"v": vv.strip(), "date": date.strip(), "items": [l.lstrip("- ").strip() for l in lines if l.strip().startswith("-")]})
+d = open(P('mikvaot/data.js'), encoding='utf-8').read().split('\n')
+idx = next(k for k, l in enumerate(d) if l.startswith('window.MIKVAOT_CHANGELOG = '))
+d[idx] = "window.MIKVAOT_CHANGELOG = " + json.dumps(CL, ensure_ascii=False) + ";"
+open(P('mikvaot/data.js'), 'w', encoding='utf-8').write('\n'.join(d))
+for f in os.listdir(root):
+    if re.match(r'mikvaot-[\d.]+\.otzplugin$', f): os.remove(P(f))
+subprocess.check_call(['python3', P('mikvaot-build/pack.py'), P('mikvaot'), P(f'mikvaot-{v}.otzplugin')])
+print('bumped', old, '->', v)
