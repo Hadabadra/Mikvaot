@@ -412,14 +412,16 @@
   }
   // בחירת ערוץ דיווח: דרך אוצריא (למפתחת) או Issue פתוח ב-GitHub עם פרטי המקווה מולאו מראש
   // 1.8.0 (בקשה א׳): גם פנייה כללית (it === 'general') — שאלה, בקשה או הצעה, לא רק טעות במקווה
-  const reportHead = it => it === 'general' ? 'פנייה כללית:\n' + missText : it ? `טעות בפרטי מקווה: ${TYPE[it.type]} · ${it.city} · ${it.address} (${it.id})\nמה צריך לתקן: ` : 'מקווה חסר / עיר חסרה:\n' + missText;
+  // #40–#53: מקווה שהמשתמש הוסיף בעצמו נשלח כהצעה להוספה, עם כל הפרטים שמילא
+  const mineText = it => [['סוג', TYPE[it.type]], ['עיר', it.city], ['שם', it.name], ['שכונה', it.hood], ['כתובת', it.address], ['טלפון', it.phone], ['שעות', it.hours], ['הערה', it.note], ['מיקום', it.lat ? it.lat + ',' + it.lon : '']].filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('\n');
+  const reportHead = it => it === 'general' ? 'פנייה כללית:\n' + missText : it && it.mine ? 'הצעה להוספת מקווה (הוספה של משתמש):\n' + mineText(it) + '\nהערות נוספות: ' : it ? `טעות בפרטי מקווה: ${TYPE[it.type]} · ${it.city} · ${it.address} (${it.id})\nמה צריך לתקן: ` : 'מקווה חסר / עיר חסרה:\n' + missText;
   const issueUrl = it => `${REPO}/issues/new?title=${encodeURIComponent(it === 'general' ? 'פנייה: ' + missText.split('\n')[0].slice(0, 60) : it ? `תיקון: ${it.city} · ${it.address}` : 'מקווה חסר')}&body=${encodeURIComponent(`[מקוואות ${VERSION}] ` + reportHead(it))}`;
   function generalDialog() {
     dialog('פנייה כללית', `<p>שאלה, בקשה, הצעה לשיפור או כל דבר אחר על התוסף. לטעות בפרטי מקווה — הכפתור "דיווח על טעות" בכרטיס המקווה.</p>
       <label class="field">נושא<input id="gnSubj" maxlength="80" placeholder="למשל: הצעה לסינון לפי שעות"></label>
       <label class="field">הפנייה<textarea id="gnBody" style="min-height:9em" placeholder="כתבו כאן"></textarea></label>
       <div class="btns"><button class="btn" id="gnNext" disabled>המשך לשליחה</button></div>`);
-    const upd = () => { $('#gnNext').disabled = !$('#gnBody').value.trim(); }; $('#gnBody').oninput = upd;
+    const upd = () => { if (!$('#gnNext')) { $('#infoBody').oninput = null; return; } $('#gnNext').disabled = !$('#gnBody').value.trim(); }; $('#gnBody').oninput = upd;
     $('#gnNext').onclick = () => { missText = [$('#gnSubj').value.trim(), $('#gnBody').value.trim()].filter(Boolean).join('\n'); reportChoice('general', true); };
   }
   // 1.3.0 (#3): דיווח על מקווה חסר — עיר חובה ולפחות פרט אחד נוסף, כדי שלא יגיע דיווח ריק
@@ -432,7 +434,8 @@
       ${MISS.map(([k, t], i) => i === 4 ? `<label class="field">${t}<textarea id="${k}" rows="2"></textarea></label>` : `<label class="field">${t}${i ? '' : ' *'}<input id="${k}"${i ? '' : ' required'}></label>`).join('')}
       <p class="src" id="mfMsg"></p>
       <div class="btns"><button class="btn tonal" id="mfNext" disabled>המשך לשליחה</button></div>`);
-    const upd = () => { $('#mfNext').disabled = !missOk(); $('#mfMsg').textContent = missOk() ? '' : !missVals()[0][1] ? 'נא למלא עיר.' : 'נא למלא לפחות פרט אחד: כתובת, טלפון, שעות או מקור.'; };
+    // #46: החלון נסגר בלי שליחה — מנתקים את המאזין, אחרת הקלדה בחלון הבא מחפשת כפתור שאינו קיים
+    const upd = () => { if (!$('#mfNext')) { $('#infoBody').oninput = null; return; } $('#mfNext').disabled = !missOk(); $('#mfMsg').textContent = missOk() ? '' : !missVals()[0][1] ? 'נא למלא עיר.' : 'נא למלא לפחות פרט אחד: כתובת, טלפון, שעות או מקור.'; };
     $('#infoBody').oninput = upd; upd(); $('#mfCity').focus();
     $('#mfNext').onclick = () => { if (!missOk()) return upd(); missText = missVals().filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('\n'); $('#infoBody').oninput = null; reportChoice(null, true); };
   }
