@@ -1,10 +1,15 @@
 # שינויים — מקוואות
 
-## 3.1.7 — 02.12.2026 · הפיתוח מושהה
+## 3.1.8 — 03.12.2026 · הפיתוח מושהה
+- קובץ מפות: קובץ ה-MBTiles הגדול של מפת ישראל (מ-Planetiler) נטען עכשיו; קודם הופיעה הודעה שלא נמצאה טבלת אריחים ([Prayer-pointA#67](https://github.com/Hadabadra/Prayer-pointA/issues/67)).
+- מפה: הנקודות הן נעצים קטנים שהחוד שלהם במקום עצמו, במקום עיגולים גדולים שהסתירו את המפה ([gvulot-eruv#33](https://github.com/Hadabadra/gvulot-eruv/issues/33)).
+- אודות: קישור להורדת מפת ישראל האיכותית ([Prayer-pointA#68](https://github.com/Hadabadra/Prayer-pointA/issues/68)).
+- **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/Mikvaot) · [בקשת הצטרפות](https://github.com/Hadabadra/Mikvaot/issues/new?title=%D7%91%D7%A7%D7%A9%D7%AA%20%D7%94%D7%A6%D7%98%D7%A8%D7%A4%D7%95%D7%AA)
+
+## 3.1.7 — 02.12.2026
 - 13 מקוואות שמשתמש שלח (טבריה — 3 לנשים ו-3 לגברים, ביתר עילית — 4 לגברים, גבעת זאב, מירון — 2) נוספו, מסומנים "לפי דיווח משתמש" ([#40](https://github.com/Hadabadra/Mikvaot/issues/40)–[#53](https://github.com/Hadabadra/Mikvaot/issues/53)).
 - דיווח על מקווה שהוספתם בעצמכם נשלח עכשיו כהצעה להוספה, עם כל הפרטים שמילאתם — כדי שאפשר יהיה להוסיף אותו לרשימה.
 - תוקן: קריסה בהקלדה אחרי סגירת חלון "מקווה חסר" בלי שליחה ([#46](https://github.com/Hadabadra/Mikvaot/issues/46)).
-- **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/Mikvaot) · [בקשת הצטרפות](https://github.com/Hadabadra/Mikvaot/issues/new?title=%D7%91%D7%A7%D7%A9%D7%AA%20%D7%94%D7%A6%D7%98%D7%A8%D7%A4%D7%95%D7%AA)
 
 ## 3.1.6 — 02.12.2026
 - אלעד: נוסף מקווה ברחוב הרי״ף לפי דיווח משתמש ([#39](https://github.com/Hadabadra/Mikvaot/issues/39)), מסומן "לא אומת" עם המלצה לוודא בטלפון.

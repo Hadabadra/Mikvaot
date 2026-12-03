@@ -169,7 +169,7 @@ t('overpassUrl, ציור שכבת בתי כנסת, מיקום שלי והדגש�
   const v = M.createView({ lat: 31.78, lon: 35.2, zoom: 2 });
   const layer = M.toLayer(M.toGeoJSON([{ id: 'x', name: 'א', lat: 31.7801, lon: 35.2001 }], 'm'), 'm', 'מ');
   const svg = M.renderSVG({ area, view: v, layers: [layer], syn: true, me: [31.78, 35.2], hl: 'x', streets: false });
-  assert.ok(svg.includes('✡') && svg.includes('המיקום שלי') && svg.includes('r="15"'));
+  assert.ok(svg.includes('✡') && svg.includes('המיקום שלי') && svg.includes('cy="-9" r="9"'));
   assert.ok(!svg.includes('stroke-opacity=".75"'), 'streets:false מסתיר רחובות');
   assert.ok(!M.renderSVG({ area, view: v, layers: [], syn: false, streets: true }).includes('✡'));
 });
