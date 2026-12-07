@@ -16,13 +16,15 @@
    guide: [{t, d}]                 // 2.1: שלבים של התוסף עצמו בהדרכה (לפני שלבי המפה המשותפים). links מגיעים מ-repo ומ-PLUGINS.
    draw: true                      // 3.1: כפתור "עט" (שרטוט קו / שטח) — רק בגבולות עירוב
    inside: (lat, lon) => 'טקסט'    // 3.1: הודעה אחרי חיפוש כתובת (למשל "בתוך קו העירוב בקירוב")
+   satellite: true                 // 3.4: שכבת תצלום לוויין מקוונת (Sentinel-2 cloudless 2024, EOX). כבויה בלי האפשרות הזו.
+                                   //      מוסתרת לבד במצב מנותק או בלי חיבור. דורש network.access ו-https://tiles.maps.eox.at/ ב-allowlist.
    MapUI.onOpenMap(cb)             // תוסף אחר ביקש לפתוח את המפה כאן: cb({lat, lon, from}) */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./map-core.js'));
   else root.MapUI = factory(root.MapCore);
 })(this, function (MC) {
   'use strict';
-  const VERSION = '3.3.0';
+  const VERSION = '3.4.0';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const W = 400, ZMIN = 0.00004, ZMAX = 10;
   const JERUSALEM = [31.7767, 35.2345];
@@ -31,6 +33,31 @@
   const SHARED_DOC = 'https://github.com/Hadabadra/Mikvaot/blob/main/shared/map-core/SHARED-MAP.md';
   // 01/12/2026 — קובצי מפה איכותיים להורדה (נבנים ב-CI: .github/workflows/map-files-build.yml, Hadabadra/madaei-hatanach#536)
   const MAP_FILES_URL = 'https://github.com/Hadabadra/Mikvaot/releases/tag/map-files';
+  // 3.4: תצלום לוויין מקוון — אותו מקור כמו המפה של עינים למקרא (Hadabadra/madaei-hatanach#570). רק בתוסף שמבקש satellite: true.
+  const SAT = { url: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`, max: 17,
+    attr: 'Sentinel-2 cloudless 2024 by EOX (Contains modified Copernicus Sentinel data)' };
+  const lon2t = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z);
+  const lat2t = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+  const t2lon = (x, z) => x / 2 ** z * 360 - 180;
+  const t2lat = (y, z) => { const n = Math.PI - 2 * Math.PI * y / 2 ** z; return 180 / Math.PI * Math.atan(Math.sinh(n)); };
+  // אריחי הלוויין כ-<image> בתוך ה-SVG, לפי אותה הטלה וסיבוב של המפה. אריח מצויר רק אחרי שנטען (st.cache), כך שאריח שנכשל לא מופיע שבור.
+  function satSVG(project, corners, mpp, lat, st, onTile) {
+    const z = Math.max(1, Math.min(SAT.max, Math.round(Math.log2(156543.03 * Math.cos(lat * Math.PI / 180) / Math.max(mpp, 1e-6))))), n = 2 ** z;
+    const las = corners.map(c => c[0]), los = corners.map(c => c[1]);
+    const x0 = Math.max(0, lon2t(Math.min(...los), z)), x1 = Math.min(n - 1, lon2t(Math.max(...los), z));
+    const y0 = Math.max(0, lat2t(Math.min(85, Math.max(...las)), z)), y1 = Math.min(n - 1, lat2t(Math.max(-85, Math.min(...las)), z));
+    if (!(x1 >= x0 && y1 >= y0) || (x1 - x0 + 1) * (y1 - y0 + 1) > 120) return '';
+    let s = ''; st.want = (x1 - x0 + 1) * (y1 - y0 + 1);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const k = z + '/' + x + '/' + y, u = st.cache.get(k);
+      if (u === undefined) { const url = SAT.url(z, x, y); st.cache.set(k, null); st.load(url, ok => { st.cache.set(k, ok ? url : ''); onTile(ok); }); continue; }
+      if (!u) continue;
+      const a = project(t2lat(y, z), t2lon(x, z)), b = project(t2lat(y, z), t2lon(x + 1, z)), c = project(t2lat(y + 1, z), t2lon(x, z));
+      const m = [(b[0] - a[0]) / 256, (b[1] - a[1]) / 256, (c[0] - a[0]) / 256, (c[1] - a[1]) / 256, a[0], a[1]].map(v => v.toFixed(4)).join(' ');
+      s += `<image href="${esc(u)}" width="257" height="257" transform="matrix(${m})" preserveAspectRatio="none"/>`;
+    }
+    return `<g class="mu-sat">${s}</g>`;
+  }
 
   // ── תוספים עם מפה. שכבה של תוסף אחר לא מצוירת כאן: הלחיצה שואלת ופותחת את התוסף ההוא באותו מקום (param.type = "open-map").
   //    תוסף חדש עם מפה: מוסיפים שורה כאן, מריצים סנכרון בכל התוספים ומוציאים גרסה.
@@ -57,7 +84,8 @@
     'פתיחה ב-Google Maps': 'Open in Google Maps', 'אין נקודות עם מיקום להצגה': 'No points with a location to show', 'לרוחב': 'across', 'ממני': 'from me',
     'הוראות שלב אחר שלב': 'Step-by-step directions', 'הורדת הסבר המסלול': 'Download the route', 'נקודת מוצא מכאן': 'Start from here', 'מסלול הליכה לכאן': 'Walk here', 'מפה צבעונית': 'Colored map', 'הוספת קובץ': 'Add a file',
     'הדרכה': 'Guide', 'הדרכה שלב אחר שלב': 'Step-by-step guide', 'הקודם': 'Previous', 'הבא': 'Next', 'סיום': 'Done', 'הורדת ההדרכה': 'Download the guide', 'מחיקת המסלול': 'Remove the route',
-    'מספר בית מדויק נמצא בחיפוש ברשת': 'Exact house number found online', 'מוצג הרחוב; מספר בית מדויק דורש חיבור לאינטרנט': 'Showing the street; an exact house number needs internet'
+    'מספר בית מדויק נמצא בחיפוש ברשת': 'Exact house number found online', 'מוצג הרחוב; מספר בית מדויק דורש חיבור לאינטרנט': 'Showing the street; an exact house number needs internet',
+    'תצלום לוויין': 'Satellite photo', 'Sentinel-2 · דורש אינטרנט': 'Sentinel-2 · needs internet', 'אין חיבור לאינטרנט — תצלום הלוויין הוסתר': 'No internet connection — the satellite photo was hidden'
   };
 
   const ICO = {
@@ -117,6 +145,7 @@
 .mapui .mu-ib svg { width: 1.25em; height: 1.25em; }
 .mapui .mu-grp .mu-ib + .mu-ib { border-top: 1px solid var(--color-outline-variant, rgba(128,128,128,.25)); }
 .mapui .mu-scale { position: absolute; bottom: .55em; inset-inline-start: .7em; font-size: .78em; padding: .2em .65em; z-index: 2; pointer-events: none; }
+.mapui .mu-satattr { position: absolute; bottom: .55em; inset-inline-end: .7em; max-width: 55%; font-size: .62em; padding: .15em .5em; z-index: 2; pointer-events: none; unicode-bidi: plaintext; }
 .mapui .mu-scale i { display: inline-block; height: .45em; border: 1.5px solid currentColor; border-top: 0; margin-inline-end: .4em; vertical-align: middle; }
 .mapui .mu-pop { position: absolute; top: .6em; inset-inline-end: 3.75em; width: min(21em, calc(100% - 5em)); max-height: calc(100% - 1.2em); overflow: auto; z-index: 6; border-radius: var(--radius-md, 1em); padding: .7em .8em; animation: mu-in .16s ease-out; }
 @keyframes mu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
@@ -323,6 +352,11 @@
     const byId = new Map(pts.map(p => [String(p.id), p]));
     const ptsLayer = () => MC.toLayer({ type: 'FeatureCollection', features: pts.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, name: p.name } })) }, o.layerId || 'pts', o.glyph || '•');
     const off = o.online === false;
+    // 3.4: לוויין — אריח בדיקה אחד לפני שהמתג מופיע. במצב מנותק, בלי חיבור או אחרי כמה אריחים שנכשלו ברצף: המתג מוסתר והמפה חוזרת לרגיל.
+    const satLoad = o.satLoad || ((u, cb) => { try { const im = new Image(); im.onload = () => cb(true); im.onerror = () => cb(false); im.src = u; } catch (e) { cb(false); } });
+    const SATS = { ok: false, fails: 0, cache: new Map(), load: satLoad };
+    S.show.sat = false; try { S.show.sat = localStorage.getItem('mapui-sat') === '1'; } catch (e) {}
+    const satOn = () => !!o.satellite && !off && SATS.ok && S.show.sat && S.mode !== 'globe';
     const routeOn = o.route !== false && !!o.builtinStreets;
 
     function fit(list) {
@@ -359,6 +393,7 @@
         <div class="mu-pop mu-glass" id="mu-pop" hidden role="dialog" aria-label="שכבות"></div>
         <div class="mu-addpop mu-glass" id="mu-add" hidden role="menu" aria-label="הוספת קובץ"><button class="mu" data-mu="load" role="menuitem">טעינת רחובות מקובץ</button><button class="mu" data-mu="loadgeo" role="menuitem">טעינת קובץ מפות (כל הסוגים)</button>${o.draw ? '<button class="mu" data-mu="draw" role="menuitem">שרטוט קו או שטח (עט)</button>' : ''}${off || o.builtinStreets ? '' : '<button class="mu" data-mu="url" role="menuitem">הורדת רחובות לאזור (דפדפן)</button>'}</div>
         <div class="mu-scale mu-glass" id="mu-scale"></div>
+        <div class="mu-satattr mu-glass" id="mu-satattr" hidden></div>
         <div class="mu-card mu-glass" id="mu-sel" hidden></div>
         <div class="mu-toast mu-glass" id="mu-msg" hidden role="status"></div>
         <div class="mu-drawbar mu-glass" id="mu-draw" hidden role="toolbar" aria-label="עט"></div>
@@ -426,16 +461,18 @@
       if (S.draw && S.draw.pts.length) layers.push({ id: 'draw', glyph: '•', points: S.draw.pts.map((c, i) => ({ lat: c[0], lon: c[1], id: '__d' + i, label: '' })), lines: S.draw.pts.length > 1 ? [{ coords: S.draw.closed ? [...S.draw.pts, S.draw.pts[0]] : S.draw.pts, closed: S.draw.closed, label: 'שרטוט', solid: true, color: `var(--mu-pen${S.draw.col}, ${['', '#c62828', '#1565c0', '#2e7d32', '#ef6c00', '#6a1b9a'][S.draw.col]})` }] : [] });
       if (S.mark) layers.push({ id: 'mark', glyph: '★', points: [{ lat: S.mark.lat, lon: S.mark.lon, label: S.mark.label, id: '__mark' }], lines: [] });
       if (S.show.pts) layers.push(ptsLayer());
-      const tilesOn = !glb && S.tiles && S.show.tiles && window.MapFiles;
+      const tilesOn = !glb && S.tiles && S.show.tiles && window.MapFiles, satShow = satOn();
       let under = '';
-      if (tilesOn) {
+      if (tilesOn || satShow) {
         const rw = (view.getBoundingClientRect().width || W), mpp = (1 / v.scale) * (W / rw) / (window.devicePixelRatio || 1);
         const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(p => MC.unproject(v, p[0], p[1])).filter(Boolean);
-        under = window.MapFiles.tilesSVG(S.tiles, (la, lo) => MC.project(v, la, lo), cs, mpp, S.lat, tileCache, draw);
+        if (satShow) under += satSVG((la, lo) => MC.project(v, la, lo), cs, mpp, S.lat, SATS, satTile);
+        if (tilesOn) under += window.MapFiles.tilesSVG(S.tiles, (la, lo) => MC.project(v, la, lo), cs, mpp, S.lat, tileCache, draw);
       }
-      const base = NE() && (glb || (S.show.base && (!S.area || S.zoom < 0.35))) ? NE() : null;
+      const sa = $('mu-satattr'); if (sa) { sa.hidden = !satShow; sa.textContent = satShow ? SAT.attr : ''; }
+      const base = NE() && !satShow && (glb || (S.show.base && (!S.area || S.zoom < 0.35))) ? NE() : null;
       view.innerHTML = MC.renderSVG({ area: S.area, view: v, layers, streets: S.show.streets, syn: S.show.syn, me: o.me, hl: S.sel, selected: S.street, color: S.style !== 'plain', style: S.style,
-        labels: !glb && S.zoom >= 2, outline: !S.area && !base && !tilesOn, base, under, chrome: false });
+        labels: !glb && S.zoom >= 2, outline: !S.area && !base && !tilesOn && !satShow, base, under, chrome: false });
       view._v = v;
       $('mu-north').innerHTML = compass(S.rot);
       // סרגל קנה מידה: אורך עגול שמתאים ל-~70 פיקסלים
@@ -531,6 +568,7 @@ ${svg ? `<figure>${svg}</figure>` : ''}
         + row('streets', '═', 'רחובות', S.area ? S.areaName || 'נטענו' : 'מתקרבים לעיר בזום', S.show.streets, !S.area)
         + row('syn', '✡', 'בתי כנסת', '', S.show.syn, !S.area)
         + (NE() ? row('base', '◍', 'מפת העולם', 'יבשות, ארצות, ערים ונהרות', S.show.base) : '')
+        + (o.satellite && !off && SATS.ok ? row('sat', '🛰', 'תצלום לוויין', 'Sentinel-2 · דורש אינטרנט', S.show.sat) : '')
         + (S.tiles ? row('tiles', '▦', 'מפת רקע מקובץ', (S.tilesName || '') + ' · ' + S.tiles.format, S.show.tiles) + `<div class="bar"><button class="mu" data-mu="tilesoff">הסרת מפת הרקע</button></div>` : '')
         + `<div class="bar"><button class="mu" data-mu="loadgeo">טעינת קובץ מפות…</button>${off ? '' : `<button class="mu" data-mu-open="${MAP_FILES_URL}" title="קובץ מפה איכותי של ישראל מ-OpenStreetMap (PMTiles/MBTiles), עם שמות בעברית — מורידים פעם אחת וטוענים כאן, ועובד בלי אינטרנט">הורדת מפת ישראל איכותית</button>`}</div><p class="msg">נתמכים: MBTiles, PMTiles, sqlitedb, ZIP של אריחים, GeoJSON, KML/KMZ, GPX, CSV. מפות Windows מוצפנות ואי אפשר להציג אותן.</p>`
         + `<h5 style="margin-top:.6em">סגנון המפה</h5><div class="mu-styles">${STYLES.map(([k, t, d]) => `<button class="mu" data-mu-style="${k}" title="${esc(d)}" aria-pressed="${S.style === k}">${esc(t)}</button>`).join('')}</div>`
@@ -551,7 +589,15 @@ ${svg ? `<figure>${svg}</figure>` : ''}
       else { S.zoom = 0.0004; }
       S.mode = m; draw();
     }
-    pop.addEventListener('change', e => { const c = e.target.closest('[data-mu-layer]'); if (c) { S.show[c.dataset.muLayer] = c.checked; if (/^x-(file|draw)-/.test(c.dataset.muLayer)) saveUser(); if (c.dataset.muLayer === 'color') try { localStorage.setItem('mapui-color', c.checked ? '1' : '0'); } catch (er) {} draw(); } });
+    pop.addEventListener('change', e => { const c = e.target.closest('[data-mu-layer]'); if (c) { S.show[c.dataset.muLayer] = c.checked; if (/^x-(file|draw)-/.test(c.dataset.muLayer)) saveUser(); if (c.dataset.muLayer === 'color') try { localStorage.setItem('mapui-color', c.checked ? '1' : '0'); } catch (er) {} if (c.dataset.muLayer === 'sat') try { localStorage.setItem('mapui-sat', c.checked ? '1' : '0'); } catch (er) {} draw(); } });
+    function satRepop() { if (!pop.hidden) pop.innerHTML = popHTML(); }
+    function satLost(msg) { const was = SATS.ok; SATS.ok = false; SATS.fails = 0; SATS.cache.clear(); if (was) { satRepop(); draw(); if (msg && S.show.sat) say('אין חיבור לאינטרנט — תצלום הלוויין הוסתר'); } }
+    function satProbe() {
+      if (!o.satellite || off || (typeof navigator !== 'undefined' && navigator.onLine === false)) { satLost(); return; }
+      satLoad(SAT.url(2, 2, 1), ok => { if (el.isConnected === false) return; if (ok) { SATS.ok = true; SATS.fails = 0; satRepop(); draw(); } else satLost(); });
+    }
+    function satTile(ok) { if (ok) { SATS.fails = 0; draw(); } else if (++SATS.fails >= Math.min(3, SATS.want || 3)) satLost(true); }
+    if (o.satellite && !off && typeof window !== 'undefined' && window.addEventListener) { window.addEventListener('offline', () => satLost(true), LO); window.addEventListener('online', satProbe, LO); }
 
     // ── קבצים ──
     async function pickJSON(title) {
@@ -905,7 +951,8 @@ ${more}
     refresh();
     restoreUser();
     restoreTiles();
-    return { state: S, refresh, select: selectPt, goTo, loadMap };
+    satProbe();
+    return { state: S, refresh, select: selectPt, goTo, loadMap, satellite: () => SATS.ok };
   }
 
   return { mount, layersButton, onOpenMap, locate, PLUGINS, EN, CSS, VERSION, JERUSALEM };
