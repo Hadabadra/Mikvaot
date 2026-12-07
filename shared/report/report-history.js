@@ -65,7 +65,7 @@
     var ov = modal('הפנייה ששלחתם', '<p class="hbrh-note">' + esc(new Date(r.at).toLocaleString('he-IL')) + '</p><p><span class="hbrh-st">' + esc(s.label) + '</span></p>' +
       '<pre class="hbrh-pre">' + esc(r.details || r.title) + '</pre>' +
       '<p><button class="hbrh-btn" data-gh>↗ הפנייה והתגובות עליה בגיט</button></p>' +
-      '<p class="hbrh-note">לתשובה — הגיבו בגיט, או שלחו פנייה חדשה מתוקנת מהתוסף. מייל חוזר אינו מגיע לגיט. אפשר לדווח גם בטלפון: 077-222-75-45 שלוחה 1.</p>');
+      '<p class="hbrh-note">לתשובה — הגיבו בגיט, או שלחו פנייה חדשה מתוקנת מהתוסף. מייל חוזר אינו מגיע לגיט.</p>');
     ov.querySelector('[data-gh]').onclick = function () { openUrl(u); };
   }
   function open() {
