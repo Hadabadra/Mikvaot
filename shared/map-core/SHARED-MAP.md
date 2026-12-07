@@ -11,6 +11,7 @@
 > | רשימת התוספים עם מפה | `MapUI.PLUGINS` (כיוון תפילה, מקוואות, גבולות עירוב, עינים למקרא) |
 >
 > **אפשרויות לכל תוסף** ב-`MapUI.mount`: `jerusalem: true` (כפתור ירושלים, רק בכיוון תפילה), `layers` (שכבות נוספות), `builtinStreets`, `online`, `future`.
+> **תצלום לוויין (3.4):** `satellite: true` מוסיף לתפריט השכבות את המתג "תצלום לוויין" (Sentinel-2 cloudless 2024 של EOX — אותו מקור כמו המפה של עינים למקרא, [madaei-hatanach#570](https://github.com/Hadabadra/madaei-hatanach/issues/570)), עם שורת ייחוס כשהוא פועל. המתג מופיע רק אחרי שאריח בדיקה נטען; במצב מנותק (`online: false`), בלי חיבור, או כשהאריחים נכשלים ברצף — הוא מוסתר והמפה חוזרת לרגיל. צריך `network.access` ו-`https://tiles.maps.eox.at/` ב-allowlist. תוסף שלא מעביר `satellite` — לא משתנה דבר ואין שום בקשת רשת. בדיקה: `npm i --no-save jsdom && node shared/map-core/test-sat.js`.
 > **חיפוש כתובת עם מספר בית** נעשה ב-`https://nominatim.openstreetmap.org/search` — צריך הרשאת `network.access` והכתובת ב-allowlist. במצב מנותק מוצג הרחוב.
 > **המיקום שלי (2.1):** הכפתור מופיע תמיד. אם התוסף לא העביר `me`, המפה מחפשת בעצמה: `o.locate()`, אחר כך כל `window.*_BRIDGE` עם `location()` (הגשר "אחת שאלתי", ‎/sys/location‎ — דורש `127.0.0.1` ו-`localhost` ב-allowlist), ואחר כך `navigator.geolocation`.
 > **סנכרון:** מקוואות `tools/sync-shared.sh`; גבולות עירוב — ה-CI מוריד לפני האריזה; כיוון תפילה — `kivun-tefila-build/sync-shared.sh` (מעתיק את map-ui.js לתוסף); עינים למקרא — תפריט שכבות משלו (Leaflet) עם אותה רשימת תוספים.

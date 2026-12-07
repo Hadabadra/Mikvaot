@@ -1,10 +1,15 @@
 # שינויים — מקוואות
 
+## 3.3.0 — 07.12.2026
+- מפה: שכבת תצלום לוויין (Sentinel-2 cloudless 2024, EOX) בתפריט השכבות — מופיעה רק כשיש אינטרנט, ונעלמת לבד כשהחיבור נופל; המפה הרגילה נשארת כמו שהיא ([madaei-hatanach#570](https://github.com/Hadabadra/madaei-hatanach/issues/570))
+- המפה המשותפת (map-ui) 3.4.0: אפשרות satellite לכל תוסף עם מפה
+- **מאת חד בדרא (Hadabadra):** שמחתי לעזור ולהעמיד את התוסף לרשות הכלל. פרשתי מהמשך הפיתוח, כי הוא גזל מזמן הלימוד. תודה לחיים אליעזר שלמה שממשיך לעזור — ומי שרוצה להצטרף, מוזמן: [קוד המקור](https://github.com/Hadabadra/Mikvaot) · [בקשת הצטרפות](https://github.com/Hadabadra/Mikvaot/issues/new?title=%D7%91%D7%A7%D7%A9%D7%AA%20%D7%94%D7%A6%D7%98%D7%A8%D7%A4%D7%95%D7%AA) · [⭐ לדירוג התוסף בחנות](https://otzaria.org/plugins/6ad9c9c92917198d739939b7)
+- _נארז ע״י: C_
+
 ## 3.2.0 — 06.12.2026
 - כתובת מקווה רמת אלחנן בבני ברק תוקנה ([#59](https://github.com/Hadabadra/Mikvaot/issues/59))
 - מקווה כלים בביתר עילית (בוסטון, גבעה א) — לפי דיווח משתמש ([#58](https://github.com/Hadabadra/Mikvaot/issues/58))
 - היסטוריית הפניות: ״📜 הפניות ששלחתי״ — כל פנייה במלואה, מצבה וקישור לגיט; דיווח בטלפון 077-222-75-45 שלוחה 1 ([#60](https://github.com/Hadabadra/Mikvaot/issues/60))
-- **מאת חד בדרא (Hadabadra):** שמחתי לעזור ולהעמיד את התוסף לרשות הכלל. פרשתי מהמשך הפיתוח, כי הוא גזל מזמן הלימוד. תודה לחיים אליעזר שלמה שממשיך לעזור — ומי שרוצה להצטרף, מוזמן: [קוד המקור](https://github.com/Hadabadra/Mikvaot) · [בקשת הצטרפות](https://github.com/Hadabadra/Mikvaot/issues/new?title=%D7%91%D7%A7%D7%A9%D7%AA%20%D7%94%D7%A6%D7%98%D7%A8%D7%A4%D7%95%D7%AA) · [⭐ לדירוג התוסף בחנות](https://otzaria.org/plugins/6ad9c9c92917198d739939b7)
 
 ## 3.1.9 — 03.12.2026
 - מסך פתיחה לשתי שניות עם סמל התוסף; לחיצה סוגרת אותו מיד ([gvulot-eruv#34](https://github.com/Hadabadra/gvulot-eruv/issues/34)).

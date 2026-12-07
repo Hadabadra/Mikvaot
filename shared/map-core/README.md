@@ -17,6 +17,7 @@
 ```
 node shared/map-core/test.js
 KIVUN_ST=<נתיב ל-st-NN.js מכיוון תפילה> node shared/map-core/test.js   # בדיקה גם על נתונים אמיתיים
+npm i --no-save jsdom && node shared/map-core/test-sat.js   # שכבת הלוויין של map-ui (מתג, ייחוס, מצב מנותק)
 ```
 
 ## גבולות ידועים
