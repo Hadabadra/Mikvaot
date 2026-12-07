@@ -444,7 +444,7 @@
     const gen = it === 'general', id = gen ? 'general' : it ? esc(it.id) : '';
     dialog(gen ? 'שליחת הפנייה' : 'דיווח על טעות', `<p>${gen ? esc(missText.split('\n')[0]) : it ? esc(`${TYPE[it.type]} · ${it.city} · ${it.address}`) : 'מקווה או עיר שחסרים ברשימה'}</p>
       <div class="btns"><button class="btn tonal" id="repApp" data-id="${id}">שליחה דרך אוצריא</button><button class="btn tonal" id="repGh" data-id="${id}">פתיחת דיווח ב-GitHub</button></div>
-      <p class="src">דיווח ב-GitHub הוא פומבי וצריך חשבון GitHub; הקישור נפתח בדפדפן. אפשר לדווח גם בטלפון: 077-222-75-45 שלוחה 1.</p>
+      <p class="src">דיווח ב-GitHub הוא פומבי וצריך חשבון GitHub; הקישור נפתח בדפדפן.</p>
       <div class="btns"><button class="btn tonal" id="repHist">📜 הפניות ששלחתי</button></div>`);
     const rh = $('#repHist'); if (rh) rh.onclick = () => window.HB_REPORTS && HB_REPORTS.open();
   }
