@@ -11,11 +11,12 @@ old = json.load(open(P('mikvaot/manifest.json'), encoding='utf-8'))['version']
 for f in ['mikvaot/manifest.json', 'mikvaot/hb-final-data.js']:
     s = open(P(f), encoding='utf-8').read(); s = re.sub(r'("version":\s*")' + re.escape(old) + '"', r'\g<1>' + v + '"', s, count=1); open(P(f), 'w', encoding='utf-8').write(s)
 cl = open(P('mikvaot-docs/CHANGELOG.md'), encoding='utf-8').read()
-pause = next((l for l in cl.splitlines() if l.startswith('- **הפיתוח מושהה.**')), None)
+pause = next((l for l in cl.splitlines() if l.startswith('- **הפיתוח מושהה.**') or l.startswith('- **מאת חד בדרא')), None)
 if pause: cl = cl.replace(pause + '\n', '', 1)
 cl = cl.replace(' · הפיתוח מושהה', '')
 today = datetime.date.today().strftime('%d.%m.%Y')
-entry = f'## {v} — {today} · הפיתוח מושהה\n' + ''.join(f'- {i}\n' for i in items) + (pause + '\n' if pause else '') + '\n'
+packer = os.environ.get('PACKER', 'C')   # #691: ראשי תיבות של מי שארז (C=Claude, צ, ח״א)
+entry = f'## {v} — {today}\n' + ''.join(f'- {i}\n' for i in items) + (pause + '\n' if pause else '') + f'- _נארז ע״י: {packer}_\n' + '\n'
 i = cl.index('\n## ') + 1; cl = cl[:i] + entry + cl[i:]
 open(P('mikvaot-docs/CHANGELOG.md'), 'w', encoding='utf-8').write(cl)
 CL = []
