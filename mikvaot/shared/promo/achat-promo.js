@@ -63,6 +63,8 @@
   function copy(t) {
     /* writeText מחזיר הבטחה שנדחית ב-WebView בלי הרשאת לוח (#29) — try/catch לבד לא תופס */
     var fb = function () { var x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e2) {} x.remove(); };
+    /* #66 — ״Document is not focused״: כשהמסמך אינו בפוקוס (אחרי app.openUrl) לא קוראים בכלל ל-writeText */
+    if (document.hasFocus && !document.hasFocus()) { fb(); return; }
     try { var p = navigator.clipboard && navigator.clipboard.writeText(t); if (p && p.catch) p.catch(fb); else if (!p) fb(); } catch (e) { fb(); }
   }
 
