@@ -128,7 +128,7 @@
   }
   function card(it, withCity) {
     const fav = state.favs.includes(it.id);
-    const title = it.name ? (/^(מקו+ה|mikv)/i.test(it.name) ? it.name : 'מקווה ' + it.name) : (it.hood || it.address);
+    const title = it.name ? (/^(מקו+ה|mikv)/i.test(it.name) ? it.name : 'מקווה ' + it.name) : (it.hood || (it.type === 'unknown' ? 'מקווה' : 'מקווה ' + TYPE[it.type]));   // #70: בלי שם — הכתובת לא מוצגת ככותרת וגם כשורת משנה
     const sub = [it.name && it.hood, it.address !== it.name && it.address, withCity && it.city + (isAbroad(it.city) && !it.city.includes(DATA.cities[it.city].country) ? ', ' + DATA.cities[it.city].country : '')].filter(Boolean).join(' · ');
     const hours = [it.hours, it.winter && 'חורף: ' + it.winter, it.summer && 'קיץ: ' + it.summer].filter(Boolean).join(' · ');
     const d = state.pos && it.lat ? dist(state.pos.lat, state.pos.lon, it.lat, it.lon) : null;
@@ -414,7 +414,7 @@
   // 1.8.0 (בקשה א׳): גם פנייה כללית (it === 'general') — שאלה, בקשה או הצעה, לא רק טעות במקווה
   // #40–#53: מקווה שהמשתמש הוסיף בעצמו נשלח כהצעה להוספה, עם כל הפרטים שמילא
   const mineText = it => [['סוג', TYPE[it.type]], ['עיר', it.city], ['שם', it.name], ['שכונה', it.hood], ['כתובת', it.address], ['טלפון', it.phone], ['שעות', it.hours], ['הערה', it.note], ['מיקום', it.lat ? it.lat + ',' + it.lon : '']].filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('\n');
-  const reportHead = it => it === 'general' ? 'פנייה כללית:\n' + missText : it && it.mine ? 'הצעה להוספת מקווה (הוספה של משתמש):\n' + mineText(it) + '\nהערות נוספות: ' : it ? `טעות בפרטי מקווה: ${TYPE[it.type]} · ${it.city} · ${it.address} (${it.id})\nמה צריך לתקן: ` : 'מקווה חסר / עיר חסרה:\n' + missText;
+  const reportHead = it => it === 'general' ? 'פנייה כללית:\n' + missText : it && it.mine ? 'הצעה להוספת מקווה (הוספה של משתמש):\n' + mineText(it) + '\nהערות נוספות: ' : it ? `טעות בפרטי מקווה: ${TYPE[it.type]} · ${it.city} · ${it.address} (${it.id})\nמה צריך לתקן: ${fixText}` : 'מקווה חסר / עיר חסרה:\n' + missText;
   const issueUrl = it => `${REPO}/issues/new?title=${encodeURIComponent(it === 'general' ? 'פנייה: ' + missText.split('\n')[0].slice(0, 60) : it ? `תיקון: ${it.city} · ${it.address}` : 'מקווה חסר')}&body=${encodeURIComponent(`[מקוואות ${VERSION}] ` + reportHead(it))}`;
   function generalDialog() {
     dialog('פנייה כללית', `<p>שאלה, בקשה, הצעה לשיפור או כל דבר אחר על התוסף. לטעות בפרטי מקווה — הכפתור "דיווח על טעות" בכרטיס המקווה.</p>
@@ -439,17 +439,28 @@
     $('#infoBody').oninput = upd; upd(); $('#mfCity').focus();
     $('#mfNext').onclick = () => { if (!missOk()) return upd(); missText = missVals().filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('\n'); $('#infoBody').oninput = null; reportChoice(null, true); };
   }
+  // #69: טעות במקווה מסוים — שדה חובה "מה צריך לתקן" לפני השליחה, כדי שלא יגיע דיווח ריק
+  let fixText = '';
+  const needsFix = it => it && it !== 'general' && !it.mine;
   function reportChoice(it, filled) {
     if (!it && !filled) return missingForm();
-    const gen = it === 'general', id = gen ? 'general' : it ? esc(it.id) : '';
+    const gen = it === 'general', id = gen ? 'general' : it ? esc(it.id) : '', fix = needsFix(it);
+    if (fix) fixText = '';
     dialog(gen ? 'שליחת הפנייה' : 'דיווח על טעות', `<p>${gen ? esc(missText.split('\n')[0]) : it ? esc(`${TYPE[it.type]} · ${it.city} · ${it.address}`) : 'מקווה או עיר שחסרים ברשימה'}</p>
-      <div class="btns"><button class="btn tonal" id="repApp" data-id="${id}">שליחה דרך אוצריא</button><button class="btn tonal" id="repGh" data-id="${id}">פתיחת דיווח ב-GitHub</button></div>
+      ${fix ? `<label class="field">מה צריך לתקן? *<textarea id="fixBody" style="min-height:6em" placeholder="למשל: הטלפון השתנה, השעות לא נכונות, השם חסר"></textarea></label>` : ''}
+      <div class="btns"><button class="btn tonal" id="repApp" data-id="${id}"${fix ? ' disabled' : ''}>שליחה דרך אוצריא</button><button class="btn tonal" id="repGh" data-id="${id}"${fix ? ' disabled' : ''}>פתיחת דיווח ב-GitHub</button></div>
       <p class="src">דיווח ב-GitHub הוא פומבי וצריך חשבון GitHub; הקישור נפתח בדפדפן.</p>
       <div class="btns"><button class="btn tonal" id="repHist">📜 הפניות ששלחתי</button></div>`);
     const rh = $('#repHist'); if (rh) rh.onclick = () => window.HB_REPORTS && HB_REPORTS.open();
+    if (fix) {
+      const fb = $('#fixBody');
+      fb.oninput = () => { fixText = fb.value.trim(); $('#repApp').disabled = $('#repGh').disabled = !fixText; };
+      fb.focus();
+    }
   }
   async function report(it) {
     if (!it && !missText.trim()) return missingForm();   // בלי פרטים — לא שולחים
+    if (needsFix(it) && !fixText) return reportChoice(it);
     const head = reportHead(it);
     const r = await call('feedback.report', { details: `[מקוואות ${VERSION}] ` + head, reportType: 'content' });
     if (!r.success) toast('הדיווח לא נשלח'); else if (r.data === 'cancelled') return; else call('ui.showSuccess', { message: 'תודה! הדיווח נשלח למפתחת התוסף' });
@@ -552,7 +563,8 @@
       <p>התוסף אינו שולח את המיקום שלכם לשום שרת. חיפוש כתובת עם מספר בית במפה נשלח ל-OpenStreetMap רק כשאתם מחפשים, ורק כשאוצריא מחוברת. המיקום משמש רק למיון לפי מרחק, ונשאר במכשיר. התוסף עובד בלי אינטרנט. דיווח דרך אוצריא או GitHub נשלח רק אם בחרתם לשלוח.</p>
       <p>דף התוסף: ${linkBtns(REPO)}</p>
       <p>שרשור הדיווחים בפורום אוצריא: ${linkBtns('https://otzaria.org/forum/post/45135')}</p>
-      <p class="src">מקוואות ${VERSION} · מאת לזש"ק לרמב"ר ומבק"י · מיקום אוטומטי דרך הגשר "אחת שאלתי" (אם מותקן)</p>`;
+      <p class="src">מקוואות ${VERSION} · מאת לזש"ק לרמב"ר ומבק"י · מיקום אוטומטי דרך הגשר "אחת שאלתי" (אם מותקן)</p>
+      <p class="src">© כל הזכויות שמורות — מקוואות, תוסף לאוצריא.</p>`;
     if (window.AchatPromo) AchatPromo.bind($('#infoBody'));
     { const crs = $('#cr-sw'); if (crs && window.CrashReport) { CrashReport.ready().then(on => { crs.checked = on; }); crs.onchange = () => CrashReport.setEnabled(crs.checked); } }
     $('#infoScrim').hidden = false;
