@@ -1,7 +1,7 @@
 {
   "id": "com.hadabadra.mikvaot",
   "name": "מקוואות",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "מדריך מקוואות נשים, גברים וכלים בארץ ובחו\"ל: כתובת, טלפון ושעות לפי עיר או מיקום. הכל בתוך התוסף — אין צורך באינטרנט מלבד ההורדה.",
   "author": "לזש\"ק לרמב\"ר ומבק\"י",
   "schemaVersion": 1,
@@ -38,7 +38,8 @@
       "127.0.0.1",
       "localhost",
       "https://nominatim.openstreetmap.org/search",
-      "https://tiles.maps.eox.at/"
+      "https://tiles.maps.eox.at/",
+      "https://api.github.com/search/issues"
     ]
   },
   "contributes": {
