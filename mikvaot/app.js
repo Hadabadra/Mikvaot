@@ -1,7 +1,7 @@
 /* מקוואות — מדריך מעשי (מיקום, שעות, טלפון). אין בו הלכות; לשאלות — רב הקהילה ואחראית המקווה. */
 (function () {
   'use strict';
-  const VERSION = '3.1.2';
+  const VERSION = '3.6.0';   // מתעדכן ע״י tools/bump.py; tools/validate_data.py מוודא שתואם ל-manifest
   const REPO = 'https://github.com/Hadabadra/Mikvaot';
   const O = window.Otzaria, hasOtz = !!(O && O.call);
   const $ = s => document.querySelector(s);
@@ -126,6 +126,8 @@
     if (!p) return '';
     return `<div class="row"><span class="k">${k}</span><span class="phone">${esc(p)}</span><button class="mini" data-copy="${esc(p)}" title="העתקת המספר">${IC.copy}העתק</button></div>`;
   }
+  // #70: מקווה בלי שם — הכתובת לא משמשת כשם (בכרטיס, במפה, בתצוגה המקדימה ובייצוא); מופיעה פעם אחת, כשורת כתובת
+  const nameOf = it => it.name || it.hood || '';
   function card(it, withCity) {
     const fav = state.favs.includes(it.id);
     const title = it.name ? (/^(מקו+ה|mikv)/i.test(it.name) ? it.name : 'מקווה ' + it.name) : (it.hood || (it.type === 'unknown' ? 'מקווה' : 'מקווה ' + TYPE[it.type]));   // #70: בלי שם — הכתובת לא מוצגת ככותרת וגם כשורת משנה
@@ -523,7 +525,7 @@
     const MC = window.MapCore, UI = window.MapUI;
     if (!MC || !UI) { $('#mapTab').textContent = 'רכיב המפה לא נטען.'; return; }
     const pts = sc.items.filter(it => it.lat != null && it.lon != null && (!state.type || it.type === state.type) && (!state.acc || it.acc === 'yes'))
-      .map(i => ({ id: i.id, lat: i.lat, lon: i.lon, name: [TYPE[i.type], i.name || i.hood || i.address].filter(Boolean).join(' · '), sub: [i.address, i.phone].filter(Boolean).join(' · ') }));
+      .map(i => ({ id: i.id, lat: i.lat, lon: i.lon, name: [TYPE[i.type], nameOf(i)].filter(Boolean).join(' · ') || 'מקווה', sub: [i.address, i.phone].filter(Boolean).join(' · ') }));
     UI.mount($("#mapTab"), { tab: true, self: 'com.hadabadra.mikvaot', future: [], center: state.mapCenter || null, builtinStreets: true, online: state.online, satellite: true, points: pts, layerId: 'mikvaot', glyph: 'מ', layerName: 'מקוואות', selectedId: state.mapSel, me: state.pos ? [state.pos.lat, state.pos.lon] : null,
       call, openLink: openExternal, repo: REPO, forumUrl: 'https://otzaria.org/forum/post/45135', issueUrl: REPO + '/issues/new?title=' + encodeURIComponent('מפה: '),
       guide: [{ t: 'מקוואות במפה', d: 'הלשונית "מפה" מציגה את המקוואות של מה שנבחר בצד: עיר, מועדפים או כל הארץ. הסינון (נשים / גברים / כלים, נגיש) חל גם על המפה.' }], pickLabel: 'הצגה ברשימה', onPick: id => { const it = DATA.items.find(x => x.id === id); if (it) { state.tab = 'list'; state.mapSel = null; state.q = ''; goCity(it.city); } } });
@@ -616,7 +618,7 @@
 
   // ── תצוגה מקדימה בצד (1.8.0, בקשה ד׳): כרטיס גדול עם הורדה והדפסה ──
   let pvId = null;
-  const pvText = it => [`${TYPE[it.type] || 'מקווה'}: ${it.name || it.hood || it.address}`, `כתובת: ${it.address}, ${it.city}`, it.phone && 'טלפון: ' + it.phone, it.contact && 'אחראי/ת: ' + it.contact,
+  const pvText = it => [`${TYPE[it.type] || 'מקווה'}${nameOf(it) ? ': ' + nameOf(it) : ''}`, `כתובת: ${it.address}, ${it.city}`, it.phone && 'טלפון: ' + it.phone, it.contact && 'אחראי/ת: ' + it.contact,
     [it.hours, it.winter && 'חורף ' + it.winter, it.summer && 'קיץ ' + it.summer].filter(Boolean).join(' · ') && 'שעות: ' + [it.hours, it.winter && 'חורף ' + it.winter, it.summer && 'קיץ ' + it.summer].filter(Boolean).join(' · '),
     ACC[it.acc] && 'נגישות: ' + ACC[it.acc], 'יש לאמת שעות בטלפון לפני ההגעה.', '', 'מתוך התוסף "מקוואות" לאוצריא', 'GitHub: ' + REPO + '/releases', 'חנות התוספים של אוצריא: https://otzaria.org/plugins/6ad9c9c92917198d739939b7'].filter(x => x !== false && x != null).join('\n');
   function openPreview(id) {
@@ -696,7 +698,7 @@
     const tail = ['', '—', 'להורדת התוסף "מקוואות" לאוצריא:', '• GitHub: ' + REPO + '/releases', '• חנות התוספים של אוצריא: https://otzaria.org/plugins/6ad9c9c92917198d739939b7'];
     for (const it of list) {
       if (it.city !== last) { out.push('', '■ ' + it.city); last = it.city; }
-      out.push(`• ${TYPE[it.type] || 'מקווה'}: ${[it.name, it.hood].filter(Boolean).join(' · ') || it.address} — ${it.address}`);
+      { const nm = [it.name, it.hood].filter(Boolean).join(' · '); out.push(`• ${TYPE[it.type] || 'מקווה'}${nm ? ': ' + nm : ''} — ${it.address}`); }
       if (it.phone || it.contact) out.push('  טלפון: ' + [it.phone, it.contact && 'אחראי/ת ' + it.contact].filter(Boolean).join(' · '));
       const h = [it.hours, it.winter && 'חורף ' + it.winter, it.summer && 'קיץ ' + it.summer].filter(Boolean).join(' · ');
       if (h) out.push('  שעות: ' + h);

@@ -206,8 +206,10 @@ def near(a, b):
     return a.get("lat") and b.get("lat") and abs(a["lat"] - b["lat"]) < 0.0008 and abs(a["lon"] - b["lon"]) < 0.0009
 
 DAYS = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"]
+# #73: בדפי זהב כמעט לכל עסק בקטגוריה אותן "שעות" (א'–ה' 7:30–19:30, ו' 9:00–13:00) — ברירת מחדל של האתר, לא שעות המקווה
+DZ_DEFAULT_HOURS = "730-1930,730-1930,730-1930,730-1930,730-1930,900-1300,"
 def dz_hours(raw):
-    if not raw: return ""
+    if not raw or raw == DZ_DEFAULT_HOURS: return ""
     parts = (raw.split(",") + [""] * 7)[:7]
     t = lambda x: f"{int(x[:-2] or 0)}:{x[-2:]}"
     spans = []
