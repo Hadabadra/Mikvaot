@@ -256,5 +256,5 @@ body.offline [data-open], body.offline [data-copy^="http"], body.offline .ext-on
 .hb-splash { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6em; background: var(--color-surface); color: var(--color-on-surface); transition: opacity .35s; cursor: pointer; }
 .hb-splash img { width: min(9em, 36vw); height: auto; }
 .hb-splash b { font-size: 1.5em; }
-.hb-splash small { color: var(--color-on-surface-variant); }
+.hb-splash small { color: var(--color-on-surface-variant); max-width: min(32em, 88vw); text-align: center; line-height: 1.6; }
 .hb-splash.out { opacity: 0; pointer-events: none; }
