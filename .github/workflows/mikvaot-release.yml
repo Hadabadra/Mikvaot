@@ -6,6 +6,9 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+  # החנות: ראשון ורביעי בערב, רק אם יש גרסה חדשה. מיד — [חנות] בכותרת, או הרצה ידנית
+  schedule:
+    - cron: '17 16,18 * * 0,3'
 
 permissions:
   contents: write
@@ -38,6 +41,7 @@ jobs:
   # פרסום לחנות התוספים של אוצריא (נדרשים הסודות OTZARIA_USER ו-OTZARIA_PASSWORD).
   store:
     needs: release
+    if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[חנות]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

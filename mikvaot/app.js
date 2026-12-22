@@ -1,7 +1,7 @@
 /* מקוואות — מדריך מעשי (מיקום, שעות, טלפון). אין בו הלכות; לשאלות — רב הקהילה ואחראית המקווה. */
 (function () {
   'use strict';
-  const VERSION = '3.6.0';   // מתעדכן ע״י tools/bump.py; tools/validate_data.py מוודא שתואם ל-manifest
+  const VERSION = '3.6.1';   // מתעדכן ע״י tools/bump.py; tools/validate_data.py מוודא שתואם ל-manifest
   const REPO = 'https://github.com/Hadabadra/Mikvaot';
   const O = window.Otzaria, hasOtz = !!(O && O.call);
   const $ = s => document.querySelector(s);
