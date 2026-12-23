@@ -1,7 +1,7 @@
 /* מקוואות — מדריך מעשי (מיקום, שעות, טלפון). אין בו הלכות; לשאלות — רב הקהילה ואחראית המקווה. */
 (function () {
   'use strict';
-  const VERSION = '3.6.1';   // מתעדכן ע״י tools/bump.py; tools/validate_data.py מוודא שתואם ל-manifest
+  const VERSION = '3.6.2';   // מתעדכן ע״י tools/bump.py; tools/validate_data.py מוודא שתואם ל-manifest
   const REPO = 'https://github.com/Hadabadra/Mikvaot';
   const O = window.Otzaria, hasOtz = !!(O && O.call);
   const $ = s => document.querySelector(s);
@@ -189,7 +189,7 @@
     if (ab) {
       const byC = new Map(); big.forEach(c => { const k = DATA.cities[c].country; if (!byC.has(k)) byC.set(k, []); byC.get(k).push(c); });
       const countries = [...byC.keys()].sort((a, b) => byC.get(b).reduce((s, c) => s + byCity.get(c).length, 0) - byC.get(a).reduce((s, c) => s + byCity.get(c).length, 0));
-      return `<div class="hero"><div class="grow"><h2>מקוואות בחו"ל</h2><p>${n} מקוואות ב-${cityNames.length} ערים ב-${countries.length} מדינות, מתוך מאגר ארגון טהרת המשפחה (הפרטים באנגלית כמו במקור).</p></div>
+      return `<div class="hero"><div class="grow"><h2>מקוואות בחו"ל</h2><p>${n} מקוואות ב-${cityNames.length} ערים ב-${countries.length} מדינות, מתוך מאגר ארגון טהרת המשפחה (הפרטים באנגלית כמו במקור). <img class="src-logo" src="mikvah-org-logo.png" alt="mikvah.org"></p></div>
         <button class="btn tonal" id="heroLoc">המיקום שלי</button></div>
         ${countries.map(k => `<div class="section-title">${esc(k)} · ${byC.get(k).reduce((s, c) => s + byCity.get(c).length, 0)}</div><div class="city-grid">${byC.get(k).map(cardC).join('')}</div>`).join('')}`;
     }
