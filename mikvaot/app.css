@@ -258,3 +258,8 @@ body.offline [data-open], body.offline [data-copy^="http"], body.offline .ext-on
 .hb-splash b { font-size: 1.5em; }
 .hb-splash small { color: var(--color-on-surface-variant); max-width: min(32em, 88vw); text-align: center; line-height: 1.6; }
 .hb-splash.out { opacity: 0; pointer-events: none; }
+
+/* 3.6.2: סמל הארגון ליד החומר שלו בעמוד הכניסה */
+.hb-splash .hb-src { display: flex; align-items: center; justify-content: center; gap: .8em; margin: .6em 0; }
+.hb-splash .hb-src img { width: 9em; height: auto; flex-shrink: 0; }
+.hero .src-logo { height: 2.6em; width: auto; vertical-align: middle; margin-inline-start: .5em; }

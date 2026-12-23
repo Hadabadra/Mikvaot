@@ -50,3 +50,4 @@ jobs:
           path: mikvaot
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
+          update-image: 'true' # הסמל שב-manifest מחליף את תמונת התוסף בחנות
