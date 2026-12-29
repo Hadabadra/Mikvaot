@@ -102,12 +102,51 @@
     'התוסף אינו שולח את המיקום שלכם לשום שרת. חיפוש כתובת עם מספר בית במפה נשלח ל-OpenStreetMap רק כשאתם מחפשים, ורק כשאוצריא מחוברת. המיקום משמש רק למיון לפי מרחק, ונשאר במכשיר. התוסף עובד בלי אינטרנט. דיווח דרך אוצריא או GitHub נשלח רק אם בחרתם לשלוח.': 'The plugin does not send your location to any server. An address search with a house number on the map is sent to OpenStreetMap only when you search, and only when Otzaria is online. Your location is used only to sort by distance and stays on the device. The plugin works offline. A report through Otzaria or GitHub is sent only if you choose to send it.',
     'דף התוסף:': 'Plugin page:', 'שרשור הדיווחים בפורום אוצריא:': 'Report thread in the Otzaria forum:',
     '© כל הזכויות שמורות — מקוואות, תוסף לאוצריא.': '© All rights reserved. Mikvaot, a plugin for Otzaria.',
+    '⭐ תנו כוכב לחיים אליעזר שלמה בגיטהאב': '⭐ Give a star to Chaim Eliezer Shlomo on GitHub',
     'הלכות — מקורות': 'Halacha: sources',
     'מקורות ההלכות נפתחים כאן בספריית אוצריא. התוסף אינו פוסק הלכה: לכל שאלה למעשה — לרב, ובמקווה — לאחראית המקווה.': 'The halachic sources open in the Otzaria library. The plugin does not rule on Jewish law: for any practical question ask a rabbi, and at the mikveh ask the attendant.',
     'טבילת כלים': 'Immersing utensils', 'טבילה': 'Immersion', 'יורחב אחרי קבלת חומר מורחב יותר.': 'Will be expanded when more material arrives.',
     'טלפונים ואתרים מהמקורות הרשמיים, מדפי זהב ומאתרי הגופים עצמם. לפני הגעה כדאי לאמת בטלפון.': 'Phones and websites from official sources, Yellow Pages and the organizations’ own sites. Verify by phone before you go.',
     'הוספה למועדפים': 'Add to favorites', '+ מקווה משלי': '+ My mikveh',
     'סביבה קרובה': 'Nearby', 'כדור': 'Globe', '1000 ק"מ': '1000 km', 'הוספת קובץ: רחובות או שכבה': 'Add a file: streets or a layer'
+  });
+  // ── טפסים, הודעות ומפה (3.7.1) ──
+  Object.assign(W, {
+    'חד בדרא, המפתח הראשי, השהה את עבודתו — הפיתוח ממשיך 🙏': 'Hadabadra, the lead developer, has paused his work. Development continues 🙏',
+    'חד בדרא, המפתח הראשי של התוסף, השהה את עבודתו, כי היא גזלה מזמן הלימוד. הפיתוח לא נעצר: חיים אליעזר שלמה הצטרף להמשך הפיתוח. ברכות ותודה רבה לו! ומי שעוד רוצה לעזור בפיתוח — מוזמן, הקישורים כאן.': 'Hadabadra, the lead developer of the plugin, has paused his work because it took time from his Torah study. Development has not stopped: Chaim Eliezer Shlomo has joined to continue it. Congratulations and many thanks to him! Anyone else who wants to help is welcome; the links are here.',
+    'אפשר לאשר את ההרשאות ולהשאיר רק חלק מהכפתורים שהתוסף מוסיף לאוצריא — בהגדרות התוסף ← „כפתורים באוצריא“.': 'You can approve the permissions and keep only some of the buttons the plugin adds to Otzaria: plugin settings → “Buttons in Otzaria”.',
+    'מקוואות בחו"ל': 'Mikvaot abroad',
+    'אין מקוואות שמתאימים לסינון. נקו את הסינון למעלה.': 'No mikvaot match the filter. Clear the filter above.',
+    'מקווה חסר?': 'Missing mikveh?', 'או "אודות" ← "דיווח על מקווה חסר".': 'or “About” → “Report a missing mikveh”.',
+    'הורדה': 'Download', 'העתקה': 'Copy', 'העתקת הכל': 'Copy all', 'שמירה כקובץ': 'Save as file',
+    'תאריך ושעה': 'Date and time', 'התראה לפני (דקות)': 'Notify before (minutes)', 'הוספה ללוח השנה של אוצריא': 'Add to the Otzaria calendar', 'התראת מערכת': 'System notification',
+    'התזכורת נשמרת רק במחשב שלך. הכותרת ניתנת לשינוי.': 'The reminder is saved only on your computer. You can change the title.',
+    'מה צריך לתקן? *': 'What needs to be fixed? *', 'פתיחת דיווח ב-GitHub': 'Open a GitHub report', 'שליחת הפנייה': 'Send the inquiry',
+    'דיווח ב-GitHub הוא פומבי וצריך חשבון GitHub; הקישור נפתח בדפדפן.': 'A GitHub report is public and needs a GitHub account; the link opens in the browser.',
+    '📜 הפניות ששלחתי': '📜 Reports I sent',
+    'שאלה, בקשה, הצעה לשיפור או כל דבר אחר על התוסף. לטעות בפרטי מקווה — הכפתור "דיווח על טעות" בכרטיס המקווה.': 'A question, request, suggestion or anything else about the plugin. For a mistake in a mikveh’s details, use “Report an error” on its card.',
+    'נושא': 'Subject', 'הפנייה': 'Your message', 'המשך לשליחה': 'Continue to send',
+    'חובה למלא עיר ולפחות פרט אחד נוסף.': 'Fill in the city and at least one more detail.', 'עיר *': 'City *', 'מקור / הערה': 'Source / note', 'נא למלא עיר.': 'Please fill in the city.',
+    'רשומה אישית: נשמרת רק במחשב הזה ומופיעה ברשימה, בחיפוש, במועדפים ובמפה (אם הוזנו נקודות ציון). אפשר לשלוח אותה למפתחת כדי שתתווסף לכולם.': 'A personal entry: saved only on this computer and shown in the list, search, favorites and map (if you enter coordinates). You can send it to the developer to add it for everyone.',
+    'שם המקווה': 'Mikveh name', 'כתובת *': 'Address *', 'רחוב ומספר': 'Street and number', 'נקודות ציון': 'Coordinates', 'למשל: בני ברק': 'For example: Bnei Brak', 'למשל: א׳–ה׳ 19:00–23:00': 'For example: Sun–Thu 19:00–23:00', 'לא ידוע': 'Unknown',
+    'במועדפים': 'In favorites', 'הסרה מהמועדפים': 'Remove from favorites', 'מועדף': 'Favorite', 'העתקת המספר': 'Copy number', 'ממוין לפי מרחק ממך': 'Sorted by distance from you', 'מקוואות שסוגם לא צוין במקור': 'Mikvaot whose type the source does not state',
+    // הלכות
+    'שולחן ערוך יורה דעה, סימן קכ': 'Shulchan Aruch Yoreh Deah, siman 120', 'קיצור שולחן ערוך, סימן לז': 'Kitzur Shulchan Aruch, siman 37',
+    'שולחן ערוך יורה דעה, סימן קצח': 'Shulchan Aruch Yoreh Deah, siman 198', 'שולחן ערוך יורה דעה, סימן קצט': 'Shulchan Aruch Yoreh Deah, siman 199',
+    'שולחן ערוך יורה דעה, סימן ר': 'Shulchan Aruch Yoreh Deah, siman 200', 'שולחן ערוך יורה דעה, סימן רא': 'Shulchan Aruch Yoreh Deah, siman 201', 'שולחן ערוך יורה דעה, סימן רב': 'Shulchan Aruch Yoreh Deah, siman 202',
+    'קיצור שולחן ערוך — חיפוש "טבילה" בספרייה': 'Kitzur Shulchan Aruch: search “טבילה” in the library',
+    // הודעות קצרות
+    'ההעתקה נכשלה': 'Copy failed', 'אוצריא במצב מנותק: קישורים חיצוניים כבויים': 'Otzaria is offline: external links are off', 'חובה למלא עיר וכתובת': 'Fill in the city and the address',
+    'המקווה נשמר במחשב הזה': 'The mikveh was saved on this computer', 'המקווה האישי נמחק': 'Your mikveh was deleted', 'הדיווח לא נשלח': 'The report was not sent', 'הפרטים הועתקו': 'Details copied', 'הקובץ נשמר': 'File saved',
+    'הכפתור יופיע בסרגל הקורא': 'The button will show in the reader toolbar', 'הכפתור הוסתר מסרגל הקורא': 'The button is hidden from the reader toolbar', 'חזרה לנתונים המובנים': 'Back to built-in data',
+    'נא לבחור תאריך ושעה': 'Please choose a date and time', 'זמן ההתראה כבר עבר — לא נקבעה התראה': 'The notification time has passed; none was set',
+    'לא התקבל מיקום. התקינו את הגשר "אחת שאלתי", בחרו עיר בלוח השנה של אוצריא, או בחרו עיר מהרשימה.': 'No location received. Install the “Achat Shaalti” bridge, choose a city in the Otzaria calendar, or choose a city from the list.',
+    // מפה: שכבות, מידע וסרגל
+    'יבשות, ארצות, ערים ונהרות': 'Continents, countries, cities and rivers', 'מתקרבים לעיר בזום': 'Zoom in to a city', 'טעינת קובץ מפות…': 'Load a map file…', 'טעינת קובץ מפות (כל הסוגים)': 'Load a map file (all types)', 'הורדת מפת ישראל איכותית': 'Download a detailed map of Israel',
+    'נתמכים: MBTiles, PMTiles, sqlitedb, ZIP של אריחים, GeoJSON, KML/KMZ, GPX, CSV. מפות Windows מוצפנות ואי אפשר להציג אותן.': 'Supported: MBTiles, PMTiles, sqlitedb, ZIP of tiles, GeoJSON, KML/KMZ, GPX, CSV. Windows maps are encrypted and cannot be shown.',
+    'סגנון המפה': 'Map style', 'צבעוני': 'Colored', 'ארצות בצבעים': 'Countries in colors', 'חום-לבן': 'Brown and white',
+    'כיוון תפילה': 'Prayer Direction', 'כיוון לירושלים, בתי כנסת, רחובות, דרכים ונהרות': 'Direction to Jerusalem, synagogues, streets, roads and rivers', 'גבולות עירוב': 'Eruv Borders', 'מפות העירובים והאחראים בכל עיר': 'Eruv maps and contacts in each city',
+    'קווי עירוב (בקירוב — לפי מפת המוקד)': 'Eruv lines (approximate, from the hotline map)', 'בתוסף גבולות עירוב': 'In the Eruv Borders plugin', 'עינים למקרא': 'Einayim LaMikra', 'מקומות מהתנ״ך ומחז״ל, לפי תקופות': 'Places from Tanakh and the Sages, by period', 'השכבה של כל תוסף נפתחת בו, באותו מקום במפה.': 'Each plugin’s layer opens in that plugin, at the same place on the map.'
   });
   // תבניות מצומצמות: החלק המשתנה מוגבל לאותיות עבריות/רווחים/מקף, כדי שתבנית לא
   // תתפוס משפט שלם (למשל שורת יומן שינויים שמתחילה ב״מקווה…״).
@@ -118,6 +157,10 @@
     return m[1] + ' ' + (W[m[2]] || m[2]);
   }).join(' · ');
   const P = [
+    [/^לא נמצא "(.*)"\. אפשר לחפש עיר, שכונה, רחוב או שם מקווה\.$/, 'Nothing found for “$1”. You can search for a city, neighborhood, street or mikveh name.'],
+    [/^(\d+) ערים · (\d+) מקוואות$/, '$1 cities · $2 mikvaot'], [/^(\d+) במפה$/, '$1 on the map'],
+    [/^(\d+) מקוואות מהתצוגה הנוכחית\. אפשר לערוך לפני ההעתקה\.$/, '$1 mikvaot from the current view. You can edit before copying.'],
+    [/^מקווה ([A-Za-z].*)$/, (m, a) => /mikv/i.test(a) ? a : 'Mikveh ' + a],
     [/^(\d+) מקוואות · (.+)$/, (m, a, b) => a + ' mikvaot · ' + combo(b)],
     [/^מקוואות (.+) · (\d+)$/, (m, t, n) => (W['מקוואות ' + t] || ('Mikvaot ' + (W[t] || t))) + ' · ' + n],
     [/^הורדת רחובות: (.+)$/, (m, a) => 'Download streets: ' + (window.STREET_CITIES && window.STREET_CITIES[a] ? window.STREET_CITIES[a].en : a)],
@@ -138,7 +181,9 @@
     [/^הרבנות באזור · (.+)$/, 'Rabbinate in the area · $1'],
     [/^נפתחה (.+) — ממוין לפי מרחק ממך$/, 'Opened $1 — sorted by distance from you'],
     [/^הקרוב ביותר במאגר: (.+) \(כ-?(\d+) ק"מ\)$/, 'Nearest in the dataset: $1 (about $2 km)'],
-    [/^לפי העיר בלוח השנה של אוצריא \((.+)\) — (.*)$/, 'By the city in the Otzaria calendar ($1) — $2']
+    [/^לפי העיר בלוח השנה של אוצריא \((.+)\) — (.*)$/, 'By the city in the Otzaria calendar ($1) — $2'],
+    // אחרון: כותרות "ארץ · מספר" (אחרי התבניות הספציפיות, כדי לא לתפוס אותן)
+    [/^([א-ת"'׳״ ]+) · (\d+)$/, (m, a, n) => (W[a] || K[a]) ? (W[a] || K[a]) + ' · ' + n : m]
   ];
 
   // ── בחירת שפה ─────────────────────────────────────────────────────────

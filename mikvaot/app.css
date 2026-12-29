@@ -268,3 +268,6 @@ body.offline [data-open], body.offline [data-copy^="http"], body.offline .ext-on
 .hb-splash .hb-src { display: flex; align-items: center; justify-content: center; gap: .8em; margin: .6em 0; }
 .hb-splash .hb-src img { width: 9em; height: auto; flex-shrink: 0; }
 .hero .src-logo { height: 2.6em; width: auto; vertical-align: middle; margin-inline-start: .5em; }
+/* ממשק באנגלית: כרטיס וחלון "מה חדש" (hb-final.js) משמאל לימין; רשימות היומן והתכנון (בעברית) נשארות מימין לשמאל */
+html[dir="ltr"] .hbf-box, html[dir="ltr"] .hbf-card { direction: ltr; }
+html[dir="ltr"] .hbf-b ul, html[dir="ltr"] .cl ul { direction: rtl; text-align: start; }
